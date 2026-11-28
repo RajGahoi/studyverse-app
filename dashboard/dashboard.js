@@ -440,15 +440,35 @@ async function renderTogetherView() {
     const backBtn = el('button', { type: 'button', class: 'btn btn-ghost btn-sm' }, ['\u2190 All rooms']);
     backBtn.addEventListener('click', backToList);
 
-    const memberRows = state.members.map((m) => el('div', { class: 'settings-row' }, [
-      el('div', {}, [
-        el('div', { class: 'settings-row-label' }, [
-          el('span', { style: `display:inline-block;width:8px;height:8px;border-radius:50%;background:${PRESENCE_COLOR[m.presence] || '#ccc'};margin-right:8px;` }, []),
-          m.user.displayName + (m.role === 'OWNER' ? ' \uD83D\uDC51' : '')
-        ]),
-        el('div', { class: 'settings-row-desc' }, [PRESENCE_LABEL[m.presence] || m.presence])
-      ])
-    ]));
+    const memberRows = state.members.map((m) => {
+      const studyMins = typeof m.studyMinutes === 'number' ? m.studyMinutes : 0;
+      let studyTimeLabel = '';
+      if (studyMins >= 60) {
+        const hrs = Math.floor(studyMins / 60);
+        const rem = studyMins % 60;
+        studyTimeLabel = rem ? `${hrs}h ${rem}m studied` : `${hrs}h studied`;
+      } else if (studyMins > 0) {
+        studyTimeLabel = `${studyMins}m studied`;
+      } else {
+        studyTimeLabel = '0m studied this week';
+      }
+
+      const activeLabel = m.activeSession ? `Studying "${m.activeSession.title}" (${m.activeSession.minutes}m)` : '';
+      const statusText = [PRESENCE_LABEL[m.presence] || m.presence, activeLabel, studyTimeLabel].filter(Boolean).join(' • ');
+
+      return el('div', { class: 'settings-row' }, [
+        el('div', { style: 'flex: 1;' }, [
+          el('div', { class: 'settings-row-label', style: 'display:flex; align-items:center; justify-content:space-between;' }, [
+            el('span', { style: 'display:flex; align-items:center;' }, [
+              el('span', { style: `display:inline-block;width:9px;height:9px;border-radius:50%;background:${PRESENCE_COLOR[m.presence] || '#ccc'};margin-right:8px;` }, []),
+              m.user.displayName + (m.role === 'OWNER' ? ' 👑' : '')
+            ]),
+            el('span', { class: 'mono', style: 'font-size:12px; font-weight:700; color:var(--accent-amber, #e8933f);' }, [studyTimeLabel])
+          ]),
+          el('div', { class: 'settings-row-desc' }, [statusText])
+        ])
+      ]);
+    });
 
     const goalRows = state.goals.length
       ? state.goals.map((g) => el('div', { class: 'settings-row' }, [
@@ -1269,10 +1289,17 @@ function initCursorRing() {
   document.addEventListener('mouseup', () => ring.classList.remove('is-pressed'));
 
   function frame(now) {
-    // Simple lerp toward the real cursor for a smooth "trailing" feel.
-    ringX += (targetX - ringX) * 0.07;
-    ringY += (targetY - ringY) * 0.07;
-    ring.style.transform = `translate(${ringX}px, ${ringY}px) translate(-50%, -50%)`;
+    // Responsive lerp for snappy cursor tracking without heavy drag lag
+    const dx = targetX - ringX;
+    const dy = targetY - ringY;
+    if (Math.abs(dx) < 0.2 && Math.abs(dy) < 0.2) {
+      ringX = targetX;
+      ringY = targetY;
+    } else {
+      ringX += dx * 0.45;
+      ringY += dy * 0.45;
+    }
+    ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
 
     if (visible) {
       const moved = Math.hypot(ringX - lastTrailX, ringY - lastTrailY);
