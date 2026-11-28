@@ -1,0 +1,29 @@
+{
+  "name": "StudyVerse",
+  "short_name": "StudyVerse",
+  "description": "Cross-Platform Gamified Study, Focus & Productivity Tracker with AI, Realtime Rooms & Cloud Sync",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d0f18",
+  "theme_color": "#131627",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icons/icon-128.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-48.png",
+      "sizes": "48x48",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-16.png",
+      "sizes": "16x16",
+      "type": "image/png"
+    }
+  ],
+  "categories": ["education", "productivity"]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "studyverse-app",
+  "version": "1.0.0",
+  "description": "Cross-Platform Study & Focus App for Desktop, Web and Mobile (PWA + Electron)",
+  "main": "main.js",
+  "scripts": {
+    "start": "npx electron .",
+    "serve": "npx serve -l 3000 .",
+    "build:electron": "npx electron-builder"
+  },
+  "keywords": [
+    "productivity",
+    "study",
+    "pomodoro",
+    "gamification",
+    "distraction-blocker",
+    "pwa",
+    "electron"
+  ],
+  "author": "Raj Gahoi",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.2.0"
+  }
+}

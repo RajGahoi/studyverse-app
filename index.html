@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>StudyVerse — Cross-Platform Productivity & Study Space</title>
+  <meta name="description" content="Cross-platform study tracker, distraction manager, Pomodoro timer, AI study insights & realtime study rooms." />
+  <link rel="manifest" href="app.webmanifest" />
+  <meta name="theme-color" content="#131627" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="StudyVerse" />
+  <link rel="apple-touch-icon" href="icons/icon-128.png" />
+  <link rel="icon" type="image/png" href="icons/icon-48.png" />
+  <link rel="stylesheet" href="shared/theme.css" />
+  <link rel="stylesheet" href="shared/timeline.css" />
+  <link rel="stylesheet" href="shared/missionForm.css" />
+  <link rel="stylesheet" href="dashboard/dashboard.css" />
+  <link rel="stylesheet" href="dashboard/cloud.css" />
+  <link rel="stylesheet" href="dashboard/focuslab.css" />
+  <style>
+    /* Mobile responsive navbar toggle & touch friendly improvements */
+    @media (max-width: 768px) {
+      .mobile-header {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        background: var(--panel-bg);
+        border-bottom: 1px solid var(--panel-border);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+      }
+      .mobile-header-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 16px;
+        color: var(--text-primary);
+      }
+      .mobile-menu-btn {
+        background: rgba(255,255,255,0.08);
+        border: 1px solid var(--panel-border);
+        color: var(--text-primary);
+        font-size: 18px;
+        padding: 6px 10px;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+      }
+      .shell {
+        flex-direction: column !important;
+        height: auto !important;
+        min-height: 100vh;
+      }
+      .sidebar {
+        width: 100% !important;
+        position: fixed !important;
+        top: 56px;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 999;
+        background: var(--bg-surface, #121422);
+        display: none;
+        overflow-y: auto;
+        padding-bottom: 80px;
+      }
+      .sidebar.mobile-open {
+        display: flex !important;
+      }
+      .content {
+        padding: 14px !important;
+        width: 100% !important;
+      }
+      /* Hide cursor ring on touch mobile */
+      .cursor-ring, .cursor-trail-dot {
+        display: none !important;
+      }
+    }
+    @media (min-width: 769px) {
+      .mobile-header {
+        display: none !important;
+      }
+    }
+
+    /* PWA Install Banner */
+    .pwa-install-banner {
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--panel-bg, #1a1e36);
+      border: 1px solid var(--accent-amber, #e8933f);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      border-radius: 12px;
+      padding: 12px 18px;
+      align-items: center;
+      gap: 14px;
+      z-index: 99999;
+      color: #fff;
+    }
+    .pwa-install-banner.is-visible {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+  <!-- Mobile Header Bar -->
+  <header class="mobile-header">
+    <div class="mobile-header-brand">
+      <span>🛰️</span>
+      <span>STUDYVERSE</span>
+    </div>
+    <button class="mobile-menu-btn" id="mobile-menu-toggle" type="button" aria-label="Toggle navigation">☰</button>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" id="app-sidebar">
+      <div class="sidebar-brand">
+        <span class="sidebar-brand-icon" aria-hidden="true">🛰️</span>
+        <div>
+          <div class="sidebar-title">STUDYVERSE</div>
+          <div class="sidebar-subtitle eyebrow">Cross-Platform Hub</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item" type="button" data-view="live"><span class="nav-item-icon">🏠</span> Home</button>
+        <button class="nav-item" type="button" data-view="timer"><span class="nav-item-icon">⏲️</span> Study Timer</button>
+        <button class="nav-item" type="button" data-view="projects"><span class="nav-item-icon">📁</span> Projects</button>
+        <button class="nav-item" type="button" data-view="studystats"><span class="nav-item-icon">📊</span> Study Stats</button>
+        <button class="nav-item" type="button" data-view="daily"><span class="nav-item-icon">🕙</span> Daily Planner</button>
+        <button class="nav-item" type="button" data-view="rank"><span class="nav-item-icon">🎖️</span> Rank</button>
+        <button class="nav-item" type="button" data-view="report"><span class="nav-item-icon">🛡️</span> Mission Report</button>
+        <button class="nav-item" type="button" data-view="analytics"><span class="nav-item-icon">📈</span> Weekly Analytics</button>
+        <button class="nav-item" type="button" data-view="config"><span class="nav-item-icon">⚙️</span> Classification</button>
+        <button class="nav-item" type="button" data-view="blocking"><span class="nav-item-icon">🛑</span> Blocking</button>
+        <button class="nav-item" type="button" data-view="progress"><span class="nav-item-icon">🏆</span> Progress</button>
+        <button class="nav-item" type="button" data-view="room"><span class="nav-item-icon">🛋️</span> Study Room</button>
+        <button class="nav-item" type="button" data-view="together"><span class="nav-item-icon">🧑‍🤝‍🧑</span> Study Together</button>
+        <button class="nav-item" type="button" data-view="board"><span class="nav-item-icon">🖍️</span> Study Board</button>
+        <button class="nav-item" type="button" data-view="insights"><span class="nav-item-icon">🗓️</span> Insights</button>
+        <button class="nav-item" type="button" data-view="student"><span class="nav-item-icon">🎓</span> Student</button>
+        <button class="nav-item" type="button" data-view="ai"><span class="nav-item-icon">🧠</span> AI Insights</button>
+        <button class="nav-item" type="button" data-view="habits"><span class="nav-item-icon">🔁</span> Habits</button>
+        <button class="nav-item" type="button" data-view="goals"><span class="nav-item-icon">📝</span> Goals</button>
+        <button class="nav-item" type="button" data-view="flashcards"><span class="nav-item-icon">🃏</span> Flashcards</button>
+        <button class="nav-item" type="button" data-view="planner"><span class="nav-item-icon">🗺️</span> Planner</button>
+        <button class="nav-item" type="button" data-view="leaderboard"><span class="nav-item-icon">🏅</span> Leaderboard</button>
+        <button class="nav-item" type="button" data-view="cloud"><span class="nav-item-icon">☁️</span> Cloud</button>
+        <button class="nav-item" type="button" data-view="contact"><span class="nav-item-icon">💌</span> Contact</button>
+      </nav>
+
+      <div class="sidebar-status" id="sidebar-status"><!-- populated by dashboard.js --></div>
+      <div class="sidebar-companion" id="sidebar-companion"><!-- populated by dashboard.js --></div>
+      <div class="sidebar-mini-timer" id="sidebar-mini-timer"><!-- populated by dashboard.js --></div>
+    </aside>
+
+    <main class="content" id="content-root">
+      <!-- populated by dashboard.js -->
+    </main>
+  </div>
+
+  <!-- PWA Install Prompt Banner -->
+  <div class="pwa-install-banner" id="pwa-banner">
+    <span>📲 Install StudyVerse App on this device?</span>
+    <button class="btn btn-primary btn-sm" id="pwa-install-btn" type="button">Install</button>
+    <button class="btn btn-ghost btn-sm" id="pwa-dismiss-btn" type="button">✕</button>
+  </div>
+
+  <script>
+    // Register Service Worker for PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.warn('SW registration skipped:', err);
+        });
+      });
+    }
+
+    // Mobile nav toggle
+    const toggleBtn = document.getElementById('mobile-menu-toggle');
+    const sidebar = document.getElementById('app-sidebar');
+    if (toggleBtn && sidebar) {
+      toggleBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('mobile-open');
+      });
+      // Close sidebar when clicking a nav item on mobile
+      sidebar.addEventListener('click', (e) => {
+        if (e.target.closest('.nav-item') && window.innerWidth <= 768) {
+          sidebar.classList.remove('mobile-open');
+        }
+      });
+    }
+
+    // PWA Install Prompt Handler
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const banner = document.getElementById('pwa-banner');
+      if (banner) banner.classList.add('is-visible');
+    });
+
+    const installBtn = document.getElementById('pwa-install-btn');
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        document.getElementById('pwa-banner')?.classList.remove('is-visible');
+      });
+    }
+
+    const dismissBtn = document.getElementById('pwa-dismiss-btn');
+    if (dismissBtn) {
+      dismissBtn.addEventListener('click', () => {
+        document.getElementById('pwa-banner')?.classList.remove('is-visible');
+      });
+    }
+  </script>
+  <script type="module" src="dashboard/dashboard.js"></script>
+</body>
+</html>
