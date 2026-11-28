@@ -1005,7 +1005,7 @@ window.addEventListener('hashchange', renderRoute);
 
 navButtons.forEach((btn) => btn.addEventListener('click', () => navigate(btn.dataset.view)));
 initRipple(document);
-initCursorRing();
+// initCursorRing();
 
 // Keyboard shortcuts: 1-9 jump to the first nine sidebar sections (in the
 // order they appear in the nav), ignored while typing or a modal is open.

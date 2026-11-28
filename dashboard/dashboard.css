@@ -912,60 +912,15 @@ body.focus-mode-active .live-actions-row .btn-ghost:not(:first-child) { opacity:
    the ring + dot are the only pointer indicator on screen. Only ever added
    to <body> by JS (and skipped entirely on touch devices), so if something
    goes wrong before that point the normal cursor is never lost. */
+/* Native clean OS cursor */
 body.cursor-ring-active,
 body.cursor-ring-active * {
-  cursor: none !important;
+  cursor: auto !important;
 }
 
-.cursor-ring {
-  position: fixed;
-  top: 0; left: 0;
-  width: 26px; height: 26px;
-  border-radius: 50%;
-  border: 2px solid var(--accent-amber);
-  background: rgba(232, 147, 63, 0.08);
-  pointer-events: none;
-  z-index: 2147483647;
-  opacity: 0;
-  transform: translate(-50%, -50%);
-  transition: opacity 0.2s ease, width 0.15s ease, height 0.15s ease, background 0.15s ease, border-color 0.15s ease;
-  will-change: transform;
-}
-.cursor-ring.is-visible { opacity: 1; }
-.cursor-ring.is-pressed {
-  width: 18px; height: 18px;
-  background: rgba(232, 147, 63, 0.25);
-  border-color: var(--accent-amber);
-}
-
-/* Center dot — sits fixed in the middle of the ring regardless of the ring's own size changes. */
-.cursor-ring-dot {
-  position: absolute;
-  top: 50%; left: 50%;
-  width: 5px; height: 5px;
-  border-radius: 50%;
-  background: var(--accent-amber);
-  transform: translate(-50%, -50%);
-  transition: width 0.15s ease, height 0.15s ease;
-}
-.cursor-ring.is-pressed .cursor-ring-dot { width: 7px; height: 7px; }
-
-/* Trail dots — small fading marks dropped behind the ring while it's moving. */
+.cursor-ring,
 .cursor-trail-dot {
-  position: fixed;
-  top: 0; left: 0;
-  width: 7px; height: 7px;
-  border-radius: 50%;
-  background: var(--accent-amber);
-  opacity: 0.5;
-  pointer-events: none;
-  z-index: 2147483646;
-  transform: translate(-50%, -50%) scale(1);
-  transition: opacity 0.45s ease, transform 0.45s ease;
-}
-.cursor-trail-dot.is-fading {
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.2);
+  display: none !important;
 }
 
 /* Never show the custom ring on touch devices — there's no hovering pointer to track. */
