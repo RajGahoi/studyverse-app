@@ -105,6 +105,7 @@ async function request(path, { method = 'GET', body, auth = true, _retried = fal
 }
 
 async function tryRefresh(session) {
+  if (!session || !session.refreshToken) return false;
   try {
     const baseUrl = await getBaseUrl();
     const res = await fetch(`${baseUrl}/api/auth/refresh`, {
@@ -112,12 +113,14 @@ async function tryRefresh(session) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refreshToken: session.refreshToken })
     });
-    if (!res.ok) { await clearSession(); return false; }
+    if (!res.ok) {
+      // Do not prematurely wipe session on network glitches or transient errors
+      if (res.status === 401 || res.status === 403) {
+        await clearSession();
+      }
+      return false;
+    }
     const data = await res.json();
-    // The refresh endpoint only returns a new accessToken + rotates the
-    // refresh token via cookie for browser clients — but it also accepts
-    // and rotates a body-supplied one, and section on auth.service.ts's
-    // `refresh()` always returns the new raw refreshToken too, so capture it.
     await setSession({ ...session, accessToken: data.accessToken, refreshToken: data.refreshToken || session.refreshToken });
     return true;
   } catch {
