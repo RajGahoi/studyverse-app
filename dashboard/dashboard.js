@@ -455,15 +455,15 @@ async function renderTogetherView() {
           el('div', {}, [el('div', { class: 'settings-row-label' }, [g.title]), el('div', { class: 'settings-row-desc' }, [`${g.targetMinutes} min target`])])
         ]))
       : [el('div', { class: 'config-hint' }, ['No goals yet.'])];
-    const goalTitleInput = el('input', { type: 'text', class: 'companion-chat-input', placeholder: 'e.g. "20 hours DSA this week"' });
-    const goalMinutesInput = el('input', { type: 'number', class: 'companion-chat-input', placeholder: 'Target minutes', style: 'max-width:120px;' });
+    const goalTitleInput = el('input', { type: 'text', class: 'companion-chat-input', placeholder: 'e.g. "20 hours DSA this week"', style: 'flex: 1; min-width: 180px;' });
+    const goalMinutesInput = el('input', { type: 'number', class: 'companion-chat-input', placeholder: 'Minutes', min: '1', step: '5', value: '60', style: 'max-width: 100px;' });
     const addGoalBtn = el('button', { type: 'button', class: 'btn btn-primary btn-sm' }, ['Add goal']);
     addGoalBtn.addEventListener('click', async () => {
-      const minutes = Number(goalMinutesInput.value);
-      if (!goalTitleInput.value.trim() || !minutes) return;
+      const minutes = Math.max(1, Math.round(Number(goalMinutesInput.value) || 0));
+      if (!goalTitleInput.value.trim() || minutes <= 0) return;
       try {
         await api.addRoomGoal(room.id, goalTitleInput.value.trim(), minutes);
-        goalTitleInput.value = ''; goalMinutesInput.value = '';
+        goalTitleInput.value = ''; goalMinutesInput.value = '60';
         await refreshActiveRoom();
       } catch (err) { setError(err); }
     });
