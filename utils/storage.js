@@ -503,26 +503,43 @@ export async function ensureDefaults() {
 }
 
 /**
- * Subscribes to chrome.storage.onChanged for a specific set of keys.
+ * Subscribes to storage changes for a specific set of keys.
  * Returns an unsubscribe function. Callback receives (changes) where
  * changes[key] = { oldValue, newValue } for every key that actually changed.
  */
 export function onStorageChange(keys, callback) {
   const keySet = new Set(Array.isArray(keys) ? keys : [keys]);
-  const listener = (changes, areaName) => {
-    if (areaName !== 'local') return;
-    const relevant = {};
-    let hasRelevant = false;
-    for (const key of Object.keys(changes)) {
-      if (keySet.has(key)) {
-        relevant[key] = changes[key];
-        hasRelevant = true;
+  if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.onChanged) {
+    const listener = (changes, areaName) => {
+      if (areaName !== 'local') return;
+      const relevant = {};
+      let hasRelevant = false;
+      for (const key of Object.keys(changes)) {
+        if (keySet.has(key)) {
+          relevant[key] = changes[key];
+          hasRelevant = true;
+        }
+      }
+      if (hasRelevant) callback(relevant);
+    };
+    chrome.storage.onChanged.addListener(listener);
+    return () => chrome.storage.onChanged.removeListener(listener);
+  }
+
+  // Cross-platform window / Electron fallback: listen to storage event or custom event
+  const listener = (e) => {
+    if (e.key && keySet.has(e.key)) {
+      try {
+        const oldVal = e.oldValue ? JSON.parse(e.oldValue) : undefined;
+        const newVal = e.newValue ? JSON.parse(e.newValue) : undefined;
+        callback({ [e.key]: { oldValue: oldVal, newValue: newVal } });
+      } catch {
+        callback({ [e.key]: { oldValue: e.oldValue, newValue: e.newValue } });
       }
     }
-    if (hasRelevant) callback(relevant);
   };
-  chrome.storage.onChanged.addListener(listener);
-  return () => chrome.storage.onChanged.removeListener(listener);
+  window.addEventListener('storage', listener);
+  return () => window.removeEventListener('storage', listener);
 }
 
 // ---------------------------------------------------------------------------

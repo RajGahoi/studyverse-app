@@ -2940,6 +2940,10 @@ async function renderConfigView() {
 
   async function refreshSyncStatus() {
     try {
+      if (typeof chrome === 'undefined' || !chrome.storage || !chrome.storage.sync) {
+        syncStatusEl.textContent = 'Chrome sync unavailable outside extension (Use Cloud tab for cross-device sync).';
+        return;
+      }
       const record = await new Promise((resolve, reject) => {
         chrome.storage.sync.get('studyverseSync', (result) => {
           if (chrome.runtime.lastError) reject(chrome.runtime.lastError);
