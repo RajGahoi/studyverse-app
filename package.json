@@ -5,6 +5,7 @@
   "main": "main.js",
   "scripts": {
     "start": "npx electron .",
+    "build:web": "node -e \"const fs=require('fs'); fs.rmSync('www', {recursive:true, force:true}); fs.mkdirSync('www'); ['index.html','main.js','sw.js','app.webmanifest'].forEach(f => fs.copyFileSync(f, 'www/'+f)); ['dashboard','shared','utils','icons','vendor','blocked','content','offscreen','popup','replay'].forEach(d => { if(fs.existsSync(d)) fs.cpSync(d, 'www/'+d, {recursive:true}); });\"",
     "serve": "npx serve -l 3000 .",
     "build:electron": "npx electron-builder"
   },
@@ -20,6 +21,9 @@
   "author": "Raj Gahoi",
   "license": "MIT",
   "devDependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
     "electron": "^33.4.11",
     "electron-packager": "^17.1.2"
   }

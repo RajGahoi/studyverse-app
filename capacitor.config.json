@@ -1,0 +1,6 @@
+{
+  "appId": "com.studyverse.app",
+  "appName": "StudyVerse",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

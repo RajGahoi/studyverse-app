@@ -2,3 +2,7 @@ node_modules/
 dist/
 dist-app/
 .git/
+
+www/
+android/app/build/
+android/.gradle/
